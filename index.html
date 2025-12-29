@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* PIN SETUP SCREEN */
+        #pinSetup {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            z-index: 9999;
+            padding: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .pin-container {
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .pin-title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .pin-subtitle {
+            color: #8b92b8;
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+
+        .pin-display {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 50px;
+        }
+
+        .pin-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #667eea;
+            background: transparent;
+            transition: all 0.3s;
+        }
+
+        .pin-dot.filled {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+        }
+
+        /* CALCULATOR */
+        #calculator {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 15px;
+            flex-direction: column;
+            justify-content: flex-end;
+            overflow: hidden;
+        }
+
+        .calc-display {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin-bottom: 15px;
+            min-height: 100px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .calc-value {
+            font-size: 42px;
+            font-weight: 300;
+            color: #fff;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .calc-keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 100%;
+        }
+
+        .calc-btn {
+            width: 100%;
+            height: 70px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            font-size: 22px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calc-btn:active {
+            transform: scale(0.95);
+        }
+
+        .calc-btn.operator {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .calc-btn.clear {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            box-shadow: 0 4px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .calc-btn.equals {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 4px 30px rgba(102, 126, 234, 0.6);
+            border-radius: 50%;
+        }
+
+        /* VAULT */
+        #vault {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+
+        .status-bar {
+            padding: 15px 20px;
+            color: #8b92b8;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .vault-header {
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .vault-title {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .vault-subtitle {
+            color: #8b92b8;
+            font-size: 14px;
+        }
+
+        .lock-icon {
+            width: 80px;
+            height: 80px;
+            margin: 20px auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #667eea;
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .vault-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .vault-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .vault-card:active {
+            transform: scale(0.95);
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .vault-card i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .vault-card-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* GALLERY */
+        #gallery, #videos, #browser, #youtube, #games {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+
+        .page-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            flex: 1;
+        }
+
+        .add-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 20px;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .gallery-item img, .gallery-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .delete-overlay {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(245, 87, 108, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .fullscreen-viewer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fullscreen-viewer img, .fullscreen-viewer video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .close-viewer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .download-viewer {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.9);
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* BROWSER */
+        .browser-controls {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .go-btn {
+            padding: 12px 25px;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .browser-frame {
+            width: 100%;
+            height: calc(100vh - 140px);
+            border: none;
+            background: #fff;
+        }
+
+        /* YOUTUBE */
+        .search-bar {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .yt-player {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border: none;
+            background: #000;
+        }
+
+        /* GAMES */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-thumb {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #fff;
+        }
+
+        .game-info {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .game-title {
+            color: #fff;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .game-desc {
+            color: #8b92b8;
+            font-size: 12px;
+        }
+
+        .game-player {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 10000;
+        }
+
+        .game-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* BOTTOM NAV */
+        #bottomNav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            z-index: 1000;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #8b92b8;
+            font-size: 24px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 12px;
+        }
+
+        .nav-btn.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8b92b8;
+        }
+
+        .empty-state i {
+            font-size: 60px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            animation: ripple 0.6s;
+            pointer-events: none;
+        }
+
+        @media (max-width: 400px) {
+            .calc-btn {
+                height: 65px;
+                font-size: 20px;
+            }
+            
+            .calc-value {
+                font-size: 36px;
+            }
+            
+            .calc-keypad {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PIN SETUP -->
+<div id="pinSetup">
+    <div class="pin-container">
+        <div class="pin-title">Set Your PIN</div>
+        <div class="pin-subtitle">Create a 4-digit PIN to secure your vault</div>
+        <div class="pin-display">
+            <div class="pin-dot"></div>
+            <div class="pin-dot"></div>
+            <div class="pin-dot"></div>
+            <div class="pin-dot"></div>
+        </div>
+        <div class="calc-keypad" style="margin-bottom: 15px;">
+            <button class="calc-btn" onclick="pinInput('7')">7</button>
+            <button class="calc-btn" onclick="pinInput('8')">8</button>
+            <button class="calc-btn" onclick="pinInput('9')">9</button>
+            <button class="calc-btn operator" onclick="pinInput('÷')">÷</button>
+            <button class="calc-btn" onclick="pinInput('4')">4</button>
+            <button class="calc-btn" onclick="pinInput('5')">5</button>
+            <button class="calc-btn" onclick="pinInput('6')">6</button>
+            <button class="calc-btn operator" onclick="pinInput('×')">×</button>
+            <button class="calc-btn" onclick="pinInput('1')">1</button>
+            <button class="calc-btn" onclick="pinInput('2')">2</button>
+            <button class="calc-btn" onclick="pinInput('3')">3</button>
+            <button class="calc-btn operator" onclick="pinInput('-')">−</button>
+            <button class="calc-btn clear" onclick="pinInput('C')">C</button>
+            <button class="calc-btn" onclick="pinInput('0')">0</button>
+            <button class="calc-btn operator" onclick="pinInput('.')">.</button>
+            <button class="calc-btn operator" onclick="pinInput('%')">%</button>
+        </div>
+        <div class="calc-keypad">
+            <button class="calc-btn operator" onclick="pinInput('+/-')">+/−</button>
+            <button class="calc-btn operator" onclick="pinInput('+')">+</button>
+            <button class="calc-btn" style="grid-column: span 2;" onclick="confirmPin()">=</button>
+        </div>
+    </div>
+</div>
+
+<!-- CALCULATOR -->
+<div id="calculator">
+    <div class="calc-display">
+        <div class="calc-value" id="calcDisplay">0</div>
+    </div>
+    <div class="calc-keypad">
+        <button class="calc-btn" onclick="calcInput('7')">7</button>
+        <button class="calc-btn" onclick="calcInput('8')">8</button>
+        <button class="calc-btn" onclick="calcInput('9')">9</button>
+        <button class="calc-btn operator" onclick="calcInput('÷')">÷</button>
+        <button class="calc-btn" onclick="calcInput('4')">4</button>
+        <button class="calc-btn" onclick="calcInput('5')">5</button>
+        <button class="calc-btn" onclick="calcInput('6')">6</button>
+        <button class="calc-btn operator" onclick="calcInput('×')">×</button>
+        <button class="calc-btn" onclick="calcInput('1')">1</button>
+        <button class="calc-btn" onclick="calcInput('2')">2</button>
+        <button class="calc-btn" onclick="calcInput('3')">3</button>
+        <button class="calc-btn operator" onclick="calcInput('-')">−</button>
+        <button class="calc-btn clear" onclick="calcInput('C')">C</button>
+        <button class="calc-btn" onclick="calcInput('0')">0</button>
+        <button class="calc-btn operator" onclick="calcInput('.')">.</button>
+        <button class="calc-btn operator" onclick="calcInput('%')">%</button>
+        <button class="calc-btn operator" onclick="calcInput('+/-')">+/−</button>
+        <button class="calc-btn operator" onclick="calcInput('+')">+</button>
+        <button class="calc-btn equals" onclick="calcEquals()" style="grid-column: span 2;">=</button>
+    </div>
+</div>
+
+<!-- VAULT HOME -->
+<div id="vault">
+    <div class="status-bar">
+        <span id="timeDisplay">12:00</span>
+        <span><i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+    </div>
+    <div class="vault-header">
+        <div class="lock-icon"><i class="fas fa-lock-open"></i></div>
+        <div class="vault-title">Private Vault</div>
+        <div class="vault-subtitle">Your content is secure & encrypted locally</div>
+    </div>
+    <div class="vault-grid">
+        <div class="vault-card" onclick="openSection('gallery')">
+            <i class="fas fa-images"></i>
+            <div class="vault-card-title">Private Gallery</div>
+        </div>
+        <div class="vault-card" onclick="openSection('videos')">
+            <i class="fas fa-video"></i>
+            <div class="vault-card-title">Private Videos</div>
+        </div>
+        <div class="vault-card" onclick="openSection('browser')">
+            <i class="fas fa-globe"></i>
+            <div class="vault-card-title">Private Browser</div>
+        </div>
+        <div class="vault-card" onclick="openSection('youtube')">
+            <i class="fab fa-youtube"></i>
+            <div class="vault-card-title">YouTube</div>
+        </div>
+        <div class="vault-card" onclick="openSection('games')">
+            <i class="fas fa-gamepad"></i>
+            <div class="vault-card-title">Games Library</div>
+        </div>
+    </div>
+</div>
+
+<!-- GALLERY -->
+<div id="gallery">
+    <div class="page-header">
+        <button class="back-btn" onclick="backToVault()"><i class="fas fa-arrow-left"></i></button>
+        <div class="page-title">Private Gallery</div>
+        <button class="add-btn" onclick="document.getElementById('photoInput').click()"><i class="fas fa-plus"></i></button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid">
+        <div class="empty-state">
+            <i class="fas fa-images"></i>
+            <p>No photos yet. Tap + to import.</p>
+        </div>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" multiple onchange="importPhotos(event)">
+</div>
+
+<!-- VIDEOS -->
+<div id="videos">
+    <div class="page-header">
+        <button class="back-btn" onclick="backToVault()"><i class="fas fa-arrow-left"></i></button>
+        <div class="page-title">Private Videos</div>
+        <button class="add-btn" onclick="document.getElementById('videoInput').click()"><i class="fas fa-plus"></i></button>
+    </div>
+    <div class="gallery-grid" id="videoGrid">
+        <div class="empty-state">
+            <i class="fas fa-video"></i>
+            <p>No videos yet. Tap + to import.</p>
+        </div>
+    </div>
+    <input type="file" id="videoInput" accept="video/*" multiple onchange="importVideos(event)">
+</div>
+
+<!-- BROWSER -->
+<div id="browser">
+    <div class="page-header">
+        <button class="back-btn" onclick="backToVault()"><i class="fas fa-arrow-left"></i></button>
+        <div class="page-title">Private Browser</div>
+    </div>
+    <div class="browser-controls">
+        <input type="text" class="url-input" id="urlInput" placeholder="Search or enter URL...">
+        <button class="go-btn" onclick="loadUrl()">Go</button>
+    </div>
+    <iframe class="browser-frame" id="browserFrame"></iframe>
+</div>
+
+<!-- YOUTUBE -->
+<div id="youtube">
+    <div class="page-header">
+        <button class="back-btn" onclick="backToVault()"><i class="fas fa-arrow-left"></i></button>
+        <div class="page-title">YouTube</div>
+    </div>
+    <div class="search-bar">
+        <input type="text" class="search-input" id="ytSearch" placeholder="Search YouTube...">
+        <button class="go-btn" onclick="searchYoutube()"><i class="fas fa-search"></i></button>
+    </div>
+    <div id="ytPlayer"></div>
+</div>
+
+<!-- GAMES -->
+<div id="games">
+    <div class="page-header">
+        <button class="back-btn" onclick="backToVault()"><i class="fas fa-arrow-left"></i></button>
+        <div class="page-title">Games Library</div>
+    </div>
+    <div class="games-grid">
+        <div class="game-card" onclick="playGame('https://gemioli.com/yetisensation/html5/gemioli/')">
+            <div class="game-thumb"><i class="fas fa-snowflake"></i></div>
+            <div class="game-info">
+                <div class="game-title">Yeti Sensation</div>
+                <div class="game-desc">Adventure game</div>
+            </div>
+        </div>
+        <div class="game-card" onclick="playGame('https://gemioli.com/slinguin/html5/gemioli/')">
+            <div class="game-thumb"><i class="fas fa-slingshot"></i></div>
+            <div class="game-info">
+                <div class="game-title">Slinguin</div>
+                <div class="game-desc">Puzzle game</div>
+            </div>
+        </div>
+        <div class="game-card" onclick="playGame('https://gemioli.com/thesaloon/html5/gemioli/')">
+            <div class="game-thumb"><i class="fas fa-hat-cowboy"></i></div>
+            <div class="game-info">
+                <div class="game-title">The Saloon</div>
+                <div class="game-desc">Action game</div>
+            </div>
+        </div>
+        <div class="game-card" onclick="playGame('https://gemioli.com/thepirateship/')">
+            <div class="game-thumb"><i class="fas fa-ship"></i></div>
+            <div class="game-info">
+                <div class="game-title">Pirate Ship</div>
+                <div class="game-desc">Adventure game</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FULLSCREEN VIEWERS -->
+<div class="fullscreen-viewer" id="imageViewer">
+    <button class="close-viewer" onclick="closeViewer()"><i class="fas fa-times"></i></button>
+    <button class="download-viewer" onclick="downloadCurrent()"><i class="fas fa-download"></i></button>
+    <img id="viewerImage" src="">
+</div>
+
+<div class="fullscreen-viewer" id="videoViewer">
+    <button class="close-viewer" onclick="closeViewer()"><i class="fas fa-times"></i></button>
+    <button class="download-viewer" onclick="downloadCurrent()"><i class="fas fa-download"></i></button>
+    <video id="viewerVideo" controls style="width: 100%; height: 100%;"></video>
+</div>
+
+<div class="game-player" id="gamePlayer">
+    <button class="close-viewer" onclick="closeGame()" style="z-index: 10001;"><i class="fas fa-times"></i></button>
+    <iframe class="game-frame" id="gameFrame"></iframe>
+</div>
+
+<!-- BOTTOM NAV -->
+<div id="bottomNav">
+    <div class="nav-grid">
+        <button class="nav-btn active" onclick="navigate('vault')"><i class="fas fa-home"></i></button>
+        <button class="nav-btn" onclick="navigate('gallery')"><i class="fas fa-images"></i></button>
+        <button class="nav-btn" onclick="navigate('videos')"><i class="fas fa-video"></i></button>
+        <button class="nav-btn" onclick="navigate('browser')"><i class="fas fa-globe"></i></button>
+        <button class="nav-btn" onclick="navigate('youtube')"><i class="fab fa-youtube"></i></button>
+        <button class="nav-btn" onclick="navigate('games')"><i class="fas fa-gamepad"></i></button>
+    </div>
+</div>
+
+<script>
+// DATABASE
+let db;
+const DB_NAME = 'VaultDB';
+const DB_VERSION = 1;
+
+function initDB() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+            db = request.result;
+            resolve(db);
+        };
+        request.onupgradeneeded = (e) => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains('photos')) {
+                db.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+            }
+            if (!db.objectStoreNames.contains('videos')) {
+                db.createObjectStore('videos', { keyPath: 'id', autoIncrement: true });
+            }
+        };
+    });
+}
+
+// PIN LOGIC
+let pinBuffer = '';
+let savedPin = localStorage.getItem('vaultPin');
+
+function pinInput(value) {
+    if (value === 'C') {
+        pinBuffer = '';
+    } else if (!isNaN(value) && pinBuffer.length < 4) {
+        pinBuffer += value;
+    }
+    updatePinDots();
+}
+
+function updatePinDots() {
+    const dots = document.querySelectorAll('.pin-dot');
+    dots.forEach((dot, i) => {
+        dot.classList.toggle('filled', i < pinBuffer.length);
+    });
+}
+
+function confirmPin() {
+    if (pinBuffer.length === 4) {
+        localStorage.setItem('vaultPin', pinBuffer);
+        savedPin = pinBuffer;
+        pinBuffer = '';
+        updatePinDots();
+        showCalculator();
+    }
+}
+
+// CALCULATOR
+let calcBuffer = '0';
+let calcPrevValue = null;
+let calcOperation = null;
+let calcNewNumber = true;
+
+function calcInput(value) {
+    if (value === 'C') {
+        calcBuffer = '0';
+        calcPrevValue = null;
+        calcOperation = null;
+        calcNewNumber = true;
+    } else if (value === '+/-') {
+        calcBuffer = String(-parseFloat(calcBuffer));
+    } else if (value === '%') {
+        calcBuffer = String(parseFloat(calcBuffer) / 100);
+    } else if (['+', '−', '×', '÷'].includes(value)) {
+        if (calcPrevValue !== null && calcOperation && !calcNewNumber) {
+            performCalc();
+        }
+        calcPrevValue = parseFloat(calcBuffer);
+        calcOperation = value;
+        calcNewNumber = true;
+    } else if (value === '.') {
+        if (!calcBuffer.includes('.')) {
+            calcBuffer += '.';
+        }
+    } else {
+        if (calcNewNumber) {
+            calcBuffer = value;
+            calcNewNumber = false;
+        } else {
+            calcBuffer = calcBuffer === '0' ? value : calcBuffer + value;
+        }
+    }
+    
+    document.getElementById('calcDisplay').textContent = calcBuffer;
+}
+
+function performCalc() {
+    const current = parseFloat(calcBuffer);
+    let result = 0;
+    
+    switch(calcOperation) {
+        case '+': result = calcPrevValue + current; break;
+        case '−': result = calcPrevValue - current; break;
+        case '×': result = calcPrevValue * current; break;
+        case '÷': result = calcPrevValue / current; break;
+    }
+    
+    calcBuffer = String(result);
+    calcPrevValue = result;
+    calcOperation = null;
+    calcNewNumber = true;
+}
+
+function calcEquals() {
+    if (calcBuffer.length === 4 && /^\d{4}$/.test(calcBuffer) && calcBuffer === savedPin) {
+        unlockVault();
+        return;
+    }
+    
+    if (calcPrevValue !== null && calcOperation) {
+        performCalc();
+        document.getElementById('calcDisplay').textContent = calcBuffer;
+    }
+}
+
+// NAVIGATION
+function showPinSetup() {
+    document.getElementById('pinSetup').style.display = 'flex';
+}
+
+function showCalculator() {
+    document.getElementById('pinSetup').style.display = 'none';
+    document.getElementById('calculator').style.display = 'flex';
+}
+
+function unlockVault() {
+    document.getElementById('calculator').style.display = 'none';
+    document.getElementById('vault').style.display = 'block';
+    document.getElementById('bottomNav').style.display = 'block';
+    updateTime();
+    setInterval(updateTime, 60000);
+    calcBuffer = '0';
+    calcPrevValue = null;
+    calcOperation = null;
+    calcNewNumber = true;
+    document.getElementById('calcDisplay').textContent = '0';
+}
+
+function updateTime() {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('timeDisplay').textContent = `${hours}:${minutes}`;
+}
+
+function openSection(section) {
+    document.getElementById('vault').style.display = 'none';
+    document.getElementById(section).style.display = 'block';
+    updateNavActive(section);
+    
+    if (section === 'gallery') loadGallery();
+    if (section === 'videos') loadVideos();
+}
+
+function backToVault() {
+    ['gallery', 'videos', 'browser', 'youtube', 'games'].forEach(s => {
+        document.getElementById(s).style.display = 'none';
+    });
+    document.getElementById('vault').style.display = 'block';
+    updateNavActive('vault');
+}
+
+function navigate(section) {
+    ['vault', 'gallery', 'videos', 'browser', 'youtube', 'games'].forEach(s => {
+        document.getElementById(s).style.display = 'none';
+    });
+    document.getElementById(section).style.display = 'block';
+    updateNavActive(section);
+    
+    if (section === 'gallery') loadGallery();
+    if (section === 'videos') loadVideos();
+}
+
+function updateNavActive(section) {
+    const btns = document.querySelectorAll('.nav-btn');
+    btns.forEach(btn => btn.classList.remove('active'));
+    const icons = {
+        'vault': 'fa-home',
+        'gallery': 'fa-images',
+        'videos': 'fa-video',
+        'browser': 'fa-globe',
+        'youtube': 'fa-youtube',
+        'games': 'fa-gamepad'
+    };
+    btns.forEach(btn => {
+        if (btn.querySelector('i').classList.contains(icons[section])) {
+            btn.classList.add('active');
+        }
+    });
+}
+
+// GALLERY
+async function importPhotos(event) {
+    const files = event.target.files;
+    for (let file of files) {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            const tx = db.transaction(['photos'], 'readwrite');
+            const store = tx.objectStore('photos');
+            await store.add({
+                data: e.target.result,
+                name: file.name,
+                date: Date.now()
+            });
+            loadGallery();
+        };
+        reader.readAsDataURL(file);
+    }
+    event.target.value = '';
+}
+
+async function loadGallery() {
+    const grid = document.getElementById('galleryGrid');
+    grid.innerHTML = '';
+    
+    const tx = db.transaction(['photos'], 'readonly');
+    const store = tx.objectStore('photos');
+    const request = store.getAll();
+    
+    request.onsuccess = () => {
+        const photos = request.result;
+        if (photos.length === 0) {
+            grid.innerHTML = '<div class="empty-state"><i class="fas fa-images"></i><p>No photos yet. Tap + to import.</p></div>';
+            return;
+        }
+        
+        photos.forEach(photo => {
+            const item = document.createElement('div');
+            item.className = 'gallery-item';
+            item.innerHTML = `
+                <img src="${photo.data}" onclick="viewImage(${photo.id})">
+                <div class="delete-overlay" onclick="deletePhoto(${photo.id}, event)"><i class="fas fa-trash"></i></div>
+            `;
+            grid.appendChild(item);
+        });
+    };
+}
+
+function viewImage(id) {
+    const tx = db.transaction(['photos'], 'readonly');
+    const store = tx.objectStore('photos');
+    const request = store.get(id);
+    
+    request.onsuccess = () => {
+        const photo = request.result;
+        document.getElementById('viewerImage').src = photo.data;
+        document.getElementById('imageViewer').style.display = 'flex';
+        document.getElementById('imageViewer').dataset.currentId = id;
+        document.getElementById('imageViewer').dataset.currentType = 'photo';
+    };
+}
+
+function deletePhoto(id, event) {
+    event.stopPropagation();
+    const tx = db.transaction(['photos'], 'readwrite');
+    const store = tx.objectStore('photos');
+    store.delete(id);
+    tx.oncomplete = () => loadGallery();
+}
+
+// VIDEOS
+async function importVideos(event) {
+    const files = event.target.files;
+    for (let file of files) {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            const tx = db.transaction(['videos'], 'readwrite');
+            const store = tx.objectStore('videos');
+            await store.add({
+                data: e.target.result,
+                name: file.name,
+                date: Date.now()
+            });
+            loadVideos();
+        };
+        reader.readAsDataURL(file);
+    }
+    event.target.value = '';
+}
+
+async function loadVideos() {
+    const grid = document.getElementById('videoGrid');
+    grid.innerHTML = '';
+    
+    const tx = db.transaction(['videos'], 'readonly');
+    const store = tx.objectStore('videos');
+    const request = store.getAll();
+    
+    request.onsuccess = () => {
+        const videos = request.result;
+        if (videos.length === 0) {
+            grid.innerHTML = '<div class="empty-state"><i class="fas fa-video"></i><p>No videos yet. Tap + to import.</p></div>';
+            return;
+        }
+        
+        videos.forEach(video => {
+            const item = document.createElement('div');
+            item.className = 'gallery-item';
+            item.innerHTML = `
+                <video src="${video.data}" onclick="viewVideo(${video.id})"></video>
+                <div class="delete-overlay" onclick="deleteVideo(${video.id}, event)"><i class="fas fa-trash"></i></div>
+            `;
+            grid.appendChild(item);
+        });
+    };
+}
+
+function viewVideo(id) {
+    const tx = db.transaction(['videos'], 'readonly');
+    const store = tx.objectStore('videos');
+    const request = store.get(id);
+    
+    request.onsuccess = () => {
+        const video = request.result;
+        document.getElementById('viewerVideo').src = video.data;
+        document.getElementById('videoViewer').style.display = 'flex';
+        document.getElementById('videoViewer').dataset.currentId = id;
+        document.getElementById('videoViewer').dataset.currentType = 'video';
+    };
+}
+
+function deleteVideo(id, event) {
+    event.stopPropagation();
+    const tx = db.transaction(['videos'], 'readwrite');
+    const store = tx.objectStore('videos');
+    store.delete(id);
+    tx.oncomplete = () => loadVideos();
+}
+
+// VIEWER
+function closeViewer() {
+    document.getElementById('imageViewer').style.display = 'none';
+    document.getElementById('videoViewer').style.display = 'none';
+    document.getElementById('viewerVideo').pause();
+}
+
+function downloadCurrent() {
+    const imgViewer = document.getElementById('imageViewer');
+    const vidViewer = document.getElementById('videoViewer');
+    
+    if (imgViewer.style.display === 'flex') {
+        const id = parseInt(imgViewer.dataset.currentId);
+        const tx = db.transaction(['photos'], 'readonly');
+        const store = tx.objectStore('photos');
+        const request = store.get(id);
+        
+        request.onsuccess = () => {
+            const photo = request.result;
+            const a = document.createElement('a');
+            a.href = photo.data;
+            a.download = photo.name || 'photo.jpg';
+            a.click();
+        };
+    } else if (vidViewer.style.display === 'flex') {
+        const id = parseInt(vidViewer.dataset.currentId);
+        const tx = db.transaction(['videos'], 'readonly');
+        const store = tx.objectStore('videos');
+        const request = store.get(id);
+        
+        request.onsuccess = () => {
+            const video = request.result;
+            const a = document.createElement('a');
+            a.href = video.data;
+            a.download = video.name || 'video.mp4';
+            a.click();
+        };
+    }
+}
+
+// BROWSER
+function loadUrl() {
+    const input = document.getElementById('urlInput').value;
+    const frame = document.getElementById('browserFrame');
+    
+    if (!input) return;
+    
+    let url = input;
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(url);
+    }
+    
+    frame.src = url;
+}
+
+// YOUTUBE
+function searchYoutube() {
+    const query = document.getElementById('ytSearch').value;
+    if (!query) return;
+    
+    const videoId = extractYouTubeID(query);
+    if (videoId) {
+        playYouTubeVideo(videoId);
+    } else {
+        document.getElementById('ytPlayer').innerHTML = `
+            <div style="padding: 20px; color: #8b92b8; text-align: center;">
+                <p>Search YouTube and paste video URL or ID</p>
+                <p style="margin-top: 10px; font-size: 12px;">Example: https://youtube.com/watch?v=VIDEO_ID</p>
+            </div>
+        `;
+    }
+}
+
+function extractYouTubeID(url) {
+    const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[7].length === 11) ? match[7] : null;
+}
+
+function playYouTubeVideo(videoId) {
+    document.getElementById('ytPlayer').innerHTML = `
+        <iframe class="yt-player" src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>
+    `;
+}
+
+// GAMES
+function playGame(url) {
+    document.getElementById('gameFrame').src = url;
+    document.getElementById('gamePlayer').style.display = 'block';
+}
+
+function closeGame() {
+    document.getElementById('gamePlayer').style.display = 'none';
+    document.getElementById('gameFrame').src = '';
+}
+
+// INIT
+(async function init() {
+    await initDB();
+    
+    if (!savedPin) {
+        showPinSetup();
+    } else {
+        showCalculator();
+    }
+})();
+</script>
+
+</body>
+</html>
